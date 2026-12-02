@@ -39,7 +39,14 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { ask as askModel, fetchPost, makeCli, makeTreg, pageImage } from './lib/sources.mjs'
+import {
+  ask as askModel,
+  fetchPost,
+  makeCli,
+  makeStatus,
+  makeTreg,
+  pageImage
+} from './lib/sources.mjs'
 
 const { values: options } = parseArgs({
   options: {
@@ -68,6 +75,7 @@ const SOURCE_MAX = 60000 // a long podcast transcript: the start and the end are
 
 const treg = makeTreg()
 const cli = makeCli({ bin, storage, board })
+const showStatus = makeStatus({ bin, storage, board })
 
 const linkOf = (card) =>
   card.source?.url || card.body?.match(/https?:\/\/\S+/)?.[0]?.replace(/[)>\]]+$/, '')
@@ -254,16 +262,26 @@ const cleanTitle = (title) =>
 async function makeDeck(card, profiles) {
   const url = linkOf(card)
   console.log(`\n▸ ${card.title}\n  ${url}`)
-  const post = await fetchPost(treg, url, { ask })
-  if (!post.caption && !post.transcript) {
-    console.warn('  ! nothing to read from the post; skipped (try again later)')
-    return false
+  const busy = options['dry-run'] ? null : showStatus('Making key points', card.id)
+  let post
+  let deck
+  let comments
+  try {
+    post = await fetchPost(treg, url, { ask })
+    if (!post.caption && !post.transcript) {
+      console.warn('  ! nothing to read from the post; skipped (try again later)')
+      return false
+    }
+    console.log(
+      `  caption ${post.caption.length} chars · transcript ${post.transcript.length} chars`
+    )
+    comments = (card.comments || [])
+      .map((comment) => `${profiles[comment.author] || 'A member'}: ${comment.text}`)
+      .join('\n')
+    deck = parseDeck(await ask(promptFor(card, post, comments)))
+  } finally {
+    await busy?.stop()
   }
-  console.log(`  caption ${post.caption.length} chars · transcript ${post.transcript.length} chars`)
-  const comments = (card.comments || [])
-    .map((comment) => `${profiles[comment.author] || 'A member'}: ${comment.text}`)
-    .join('\n')
-  const deck = parseDeck(await ask(promptFor(card, post, comments)))
   if (deck.slides.length < 2) throw new Error('the model returned no slides')
   const said = bare([post.caption, post.transcript, card.body, comments].join(' '))
   let scenes = 0

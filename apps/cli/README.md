@@ -29,6 +29,7 @@ opencollab chat show             # the board chat (-n 50, --json)
 opencollab chat send "Hi @Bob"   # message everyone on the board; @Name mentions (or `chat send -` for stdin)
 opencollab chat delete <id>      # your own message, or any as an admin
 opencollab watch                 # stay online and print new activity
+opencollab status "Making key points" --card 3   # stay online; members see it live (bots)
 ```
 
 ## Kanban
@@ -214,6 +215,11 @@ video post; `--dry-run` shows the result without writing.
 ```sh
 OPENCOLLAB_PASSWORD=… ENRICH_BOARD="Family recipes" node apps/cli/examples/recipe-enricher.mjs --dry-run
 ```
+
+**Running a bot on a board.** Run it only on boards you belong to, with the members' agreement.
+A bot reads the board like any member and sends card titles, descriptions, links and comments
+to the services it uses (the model command, treg's providers), so tell the members what it
+does. Whoever runs a bot is responsible for it; see the [privacy policy](../../PRIVACY.md).
 
 [`examples/feed-slides.mjs`](examples/feed-slides.mjs) turns shared posts into short stories
 of key points that members watch in the app like Instagram stories (slides advance on

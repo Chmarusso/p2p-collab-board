@@ -18,6 +18,7 @@ import {
 } from '../ui'
 import { plural, t } from '../i18n'
 import { AvatarStack, ProgressBar } from './CardExtras'
+import { BusyChip } from './Sync'
 import {
   BoardData,
   Card,
@@ -39,9 +40,11 @@ export function CardFace({
   requestImage,
   mentioned,
   viewers,
+  busy,
   done,
   context,
-  onPress
+  onPress,
+  onLongPress
 }: {
   card: Card
   data: BoardData
@@ -50,11 +53,15 @@ export function CardFace({
   requestImage: (ref: ImageRef) => void
   mentioned: boolean
   viewers: number
+  // A bot working on the card, or changes to it arriving (see Sync.tsx).
+  busy?: string
   // Cards in the last column neither age nor read as blocked.
   done: boolean
   // A line above the title, e.g. the column in the agenda.
   context?: string
   onPress: () => void
+  // Holding the card: the board offers to move it to another column.
+  onLongPress?: () => void
 }) {
   const images = imagesOf(card)
   const videos = videosOf(card)
@@ -81,6 +88,13 @@ export function CardFace({
   return (
     <PressableScale
       onPress={onPress}
+      onLongPress={onLongPress}
+      accessibilityActions={
+        onLongPress ? [{ name: 'longpress', label: t('Move to another column') }] : undefined
+      }
+      onAccessibilityAction={(event) =>
+        event.nativeEvent.actionName === 'longpress' && onLongPress?.()
+      }
       style={[
         styles.card,
         card.archived && styles.archived,
@@ -119,6 +133,7 @@ export function CardFace({
         </View>
       ) : null}
       {viewers ? <View style={styles.viewerDot} /> : null}
+      {busy ? <BusyChip text={busy} /> : null}
       {context ? (
         <Text style={styles.context} numberOfLines={1}>
           {context}

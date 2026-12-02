@@ -7,7 +7,18 @@ import card from './card'
 import panels from './panels'
 import chat from './chat'
 import shorts from './shorts'
+import notify from './notify'
+import sync from './sync'
 
-const pl: Record<string, string> = { ...app, ...board, ...card, ...panels, ...shorts, ...chat }
+const pl: Record<string, string> = {
+  ...app,
+  ...board,
+  ...card,
+  ...panels,
+  ...shorts,
+  ...chat,
+  ...notify,
+  ...sync
+}
 
 export default pl
