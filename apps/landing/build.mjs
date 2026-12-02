@@ -208,6 +208,10 @@ const copy = {
         'Only the people and agents you invite. Not us, not your internet provider, not anyone who intercepts the traffic.'
       ],
       [
+        'What if someone misuses OpenCollab?',
+        'Boards are invite-only and there’s no public list of them. Owners and admins can remove a member, and anyone can block or report one in the app. Reports reach the maintainer privately. We can’t read your boards, but we can stop our always-on peers from serving a board that breaks the <a href="${REPO}/blob/main/TERMS.md">terms of use</a>, and we cooperate with lawful requests.'
+      ],
+      [
         'Can an AI agent read my boards?',
         'Only the boards you invite it to, exactly like a person. It shows up in Members and loses access when you remove it.'
       ],
@@ -234,7 +238,16 @@ const copy = {
     ],
     faqMore:
       'Technical questions, like how devices find each other? <a href="docs/">Read the docs</a>.',
-    footer: ['Design system', 'Docs', 'Privacy policy', 'GitHub']
+    footer: [
+      'Design system',
+      'Docs',
+      'Privacy policy',
+      'GitHub',
+      'Terms',
+      'Security',
+      'Report abuse',
+      'MIT licence'
+    ]
   },
 
   pl: {
@@ -423,6 +436,10 @@ const copy = {
         'Tylko osoby i agenci, których zaprosisz. Nie my, nie twój dostawca internetu i nie ktoś, kto przechwyci ruch.'
       ],
       [
+        'Co, jeśli ktoś nadużyje OpenCollab?',
+        'Tablice są tylko na zaproszenie i nie ma ich publicznej listy. Właściciele i administratorzy mogą usunąć członka, a każdy może go zablokować lub zgłosić w aplikacji. Zgłoszenia trafiają prywatnie do opiekuna projektu. Nie możemy czytać twoich tablic, ale możemy sprawić, że nasze zawsze włączone węzły przestaną udostępniać tablicę łamiącą <a href="${REPO}/blob/main/TERMS.md">warunki korzystania</a>, i współpracujemy przy zgodnych z prawem żądaniach.'
+      ],
+      [
         'Czy agent AI może czytać moje tablice?',
         'Tylko te, na które go zaprosisz, dokładnie jak człowieka. Widać go w Członkach i traci dostęp, gdy go usuniesz.'
       ],
@@ -449,7 +466,16 @@ const copy = {
     ],
     faqMore:
       'Pytania techniczne, na przykład jak urządzenia się znajdują? <a href="docs/">Przeczytaj dokumentację</a>.',
-    footer: ['System projektowy', 'Dokumentacja', 'Polityka prywatności', 'GitHub']
+    footer: [
+      'System projektowy',
+      'Dokumentacja',
+      'Polityka prywatności',
+      'GitHub',
+      'Warunki',
+      'Bezpieczeństwo',
+      'Zgłoś nadużycie',
+      'Licencja MIT'
+    ]
   }
 }
 
@@ -740,7 +766,11 @@ function page(lang) {
         <a class="lang" href="${otherHref}" hreflang="${other}" lang="${other}">${t.switchLabel}</a>
         <a class="desk" href="${root}design-system.html">${t.footer[0]}</a>
         <a href="docs/">${t.footer[1]}</a>
+        <a href="${REPO}/blob/main/TERMS.md">${t.footer[4]}</a>
         <a href="${REPO}/blob/main/PRIVACY.md">${t.footer[2]}</a>
+        <a href="${REPO}/blob/main/SECURITY.md">${t.footer[5]}</a>
+        <a href="${REPO}/blob/main/TERMS.md#reporting-abuse">${t.footer[6]}</a>
+        <a href="${REPO}/blob/main/LICENSE">${t.footer[7]}</a>
         <a href="${REPO}">${t.footer[3]}</a>
       </nav>
     </footer>

@@ -823,7 +823,8 @@ pre {
 .footer nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  justify-content: flex-end;
+  gap: 8px 20px;
 }
 
 /* Phone-only furniture, hidden elsewhere. */
@@ -959,6 +960,9 @@ pre {
   }
   .footer .desk {
     display: none;
+  }
+  .footer nav {
+    justify-content: flex-start;
   }
   /* One Get button within reach of the thumb. */
   .js .sticky-get {
