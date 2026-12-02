@@ -238,7 +238,16 @@ const copy = {
     ],
     faqMore:
       'Technical questions, like how devices find each other? <a href="docs/">Read the docs</a>.',
-    footer: ['Design system', 'Docs', 'Privacy policy', 'GitHub', 'Terms', 'Security', 'Report abuse', 'MIT licence']
+    footer: [
+      'Design system',
+      'Docs',
+      'Privacy policy',
+      'GitHub',
+      'Terms',
+      'Security',
+      'Report abuse',
+      'MIT licence'
+    ]
   },
 
   pl: {
@@ -457,7 +466,16 @@ const copy = {
     ],
     faqMore:
       'Pytania techniczne, na przykład jak urządzenia się znajdują? <a href="docs/">Przeczytaj dokumentację</a>.',
-    footer: ['System projektowy', 'Dokumentacja', 'Polityka prywatności', 'GitHub', 'Warunki', 'Bezpieczeństwo', 'Zgłoś nadużycie', 'Licencja MIT']
+    footer: [
+      'System projektowy',
+      'Dokumentacja',
+      'Polityka prywatności',
+      'GitHub',
+      'Warunki',
+      'Bezpieczeństwo',
+      'Zgłoś nadużycie',
+      'Licencja MIT'
+    ]
   }
 }
 
