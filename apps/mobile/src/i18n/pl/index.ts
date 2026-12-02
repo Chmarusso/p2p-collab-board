@@ -8,6 +8,7 @@ import panels from './panels'
 import chat from './chat'
 import shorts from './shorts'
 import notify from './notify'
+import sync from './sync'
 
 const pl: Record<string, string> = {
   ...app,
@@ -16,7 +17,8 @@ const pl: Record<string, string> = {
   ...panels,
   ...shorts,
   ...chat,
-  ...notify
+  ...notify,
+  ...sync
 }
 
 export default pl
