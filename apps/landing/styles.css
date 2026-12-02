@@ -109,10 +109,16 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(40px, 6.4vw, 88px);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-size: clamp(42px, 6.4vw, 88px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   font-weight: 700;
+}
+
+/* The word that carries the promise, in the accent. */
+h1 em {
+  font-style: normal;
+  color: var(--accent);
 }
 
 h2 {
@@ -157,7 +163,7 @@ h3 {
 
 .nav nav a,
 .footer nav a,
-.nav .lang,
+.nav .lang-opt,
 .nav .nav-get {
   text-decoration: none;
   font-size: 14px;
@@ -193,18 +199,48 @@ h3 {
   color: var(--accent);
 }
 
-.nav .lang {
+/* Language: two flags in one pill, the current one lit; always the last thing
+   in the bar, top right. */
+.lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--raised);
+}
+
+.lang-opt {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 4px 10px 4px 6px;
   border-radius: 999px;
-  background: var(--raised);
-  transition: transform 160ms var(--ease-out);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.lang-opt[aria-current] {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.lang-opt .flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  flex: none;
+}
+
+a.lang-opt:hover {
+  color: var(--ink);
 }
 
 .button:active,
-.lang:active,
+.lang-opt:active,
 .nav-get:active {
   transform: scale(0.97);
 }
@@ -261,10 +297,39 @@ main {
 }
 
 .lead {
-  font-size: 20px;
-  line-height: 1.5;
-  margin: 0 0 28px;
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 500;
+  margin: 0 0 18px;
+  color: var(--ink);
+}
+
+/* The promises: one line each, a green tick in front, quieter than the lead. */
+.promises {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 32px;
+  display: grid;
+  gap: 10px;
+  font-size: 17px;
+  line-height: 1.45;
   color: var(--text);
+}
+
+.promises li {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+}
+
+.promises .icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  padding: 3px;
+  border-radius: 50%;
+  background: rgb(57 255 136 / 0.14);
+  color: var(--accent);
 }
 
 .actions {
@@ -449,18 +514,183 @@ main {
   font-weight: 600;
 }
 
-/* Groups: the list beside a two-by-two of the phones. */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 48px;
-  align-items: start;
+/* Galleries (use cases, agents): one slide at a time, named tabs above it.
+   The track is a scroll-snap row, so it swipes on its own; the script plays it. */
+.gallery {
+  border-radius: 24px;
+  background: var(--surface);
+  padding: 20px;
 }
 
-.media {
+.gallery-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.js .gallery-bar {
+  display: flex;
+}
+
+.gallery-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gallery-tab,
+.gallery-arrows button {
+  font: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.gallery-tab {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.gallery-tab:hover {
+  color: var(--ink);
+}
+
+.gallery-tab[aria-current] {
+  background: var(--raised);
+  color: var(--ink);
+}
+
+/* The active tab's bar fills while its slide is up; when it is full the next
+   slide comes. Held (hover, focus, off screen) the bar waits. */
+.gallery-tab .bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.gallery.auto .gallery-tab[aria-current] .bar {
+  animation: fill 7s linear forwards;
+}
+
+.gallery.auto.held .gallery-tab[aria-current] .bar {
+  animation-play-state: paused;
+}
+
+@keyframes fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.gallery-arrows {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.gallery-arrows button {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--ink);
+  transition: transform 160ms var(--ease-out);
+}
+
+.gallery-arrows .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.gallery-tab:active,
+.gallery-arrows button:active {
+  transform: scale(0.96);
+}
+
+.gallery-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-radius: 16px;
+}
+
+.gallery-track::-webkit-scrollbar,
+.gallery-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery-track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 48px;
+  align-items: center;
+  padding: 24px 24px 0 28px;
+}
+
+.slide-copy h3 {
+  font-size: 30px;
+  line-height: 1.15;
+  margin-bottom: 14px;
+}
+
+.slide-lead {
+  margin: 0;
+  max-width: 28em;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.slide-points {
+  list-style: none;
+  padding: 0;
+  margin: 28px 0 0;
+  display: grid;
+  gap: 14px;
+  max-width: 30em;
+  color: var(--muted);
+}
+
+.slide-points strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The phone stands on the bottom edge, cropped, as if held up to the frame. */
+.slide .shot {
+  align-self: end;
+  max-height: 520px;
+  border-radius: 20px 20px 0 0;
 }
 
 .shot {
@@ -468,7 +698,7 @@ main {
   min-width: 0;
   border-radius: 20px;
   overflow: hidden;
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .shot img,
@@ -476,36 +706,6 @@ main {
   display: block;
   width: 100%;
   height: auto;
-}
-
-/* Agents: three roles, each a figure with its caption set large. */
-.roles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px 24px;
-}
-
-.roles figure {
-  margin: 0;
-  min-width: 0;
-  background: none;
-}
-
-.roles img,
-.roles video {
-  border-radius: 20px;
-}
-
-.roles figcaption {
-  padding-top: 18px;
-}
-
-.roles figcaption h3 {
-  margin-bottom: 6px;
-}
-
-.roles figcaption p {
-  margin: 0;
 }
 
 pre {
@@ -522,14 +722,6 @@ pre {
 .note {
   max-width: var(--measure);
   margin: 40px 0 0;
-}
-
-.dev .note {
-  margin-top: 40px;
-  padding: 18px 22px;
-  border-radius: 16px;
-  background: var(--surface);
-  color: var(--text);
 }
 
 .note strong {
@@ -581,6 +773,246 @@ pre {
   margin: 0;
 }
 
+/* Privacy: six cards, each led by its icon in a lit tile. */
+.guard {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.guard-item {
+  min-width: 0;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--raised);
+}
+
+.guard-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: rgb(57 255 136 / 0.1);
+  color: var(--accent);
+}
+
+.guard-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.guard-item h3 {
+  margin-bottom: 8px;
+}
+
+.guard-item p {
+  margin: 0;
+}
+
+/* How it works: three numbered cards, each with a small picture on top, and
+   the trade-off in a wide card below. */
+.how {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.how-step {
+  min-width: 0;
+  padding: 20px 20px 28px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--raised);
+}
+
+.how-step h3 {
+  margin-bottom: 8px;
+}
+
+.how-step p {
+  margin: 0;
+}
+
+.how-num {
+  display: block;
+  margin: 24px 8px 10px;
+  font-family: var(--mono); /* taste-skill-ignore */
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.how-step h3,
+.how-step p {
+  margin-inline: 8px;
+}
+
+.how-visual {
+  display: grid;
+  place-items: center;
+  height: 168px;
+  border-radius: 16px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* 01: the recovery words, hidden, numbered. */
+.words {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 8px;
+}
+
+.words span {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--raised);
+  font-family: var(--mono); /* taste-skill-ignore */
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.words b {
+  margin-right: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.words .more {
+  color: var(--ink);
+  text-align: center;
+}
+
+/* 02: the invite, as a code and a link. */
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.qr {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.qr .icon {
+  width: 48px;
+  height: 48px;
+}
+
+.invite-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 180px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.invite-pill .icon {
+  color: var(--accent);
+}
+
+/* 03: devices joined straight to each other; a pulse runs along each wire. */
+.sync {
+  display: flex;
+  align-items: center;
+  width: min(100%, 300px);
+  padding: 0 16px;
+}
+
+.node {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.node .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.wire {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--raised) 0 6px, transparent 6px 10px);
+}
+
+.wire::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse-run 2.8s var(--ease-out) infinite;
+}
+
+.wire.back::after {
+  animation-direction: reverse;
+  animation-delay: -1.4s;
+}
+
+@keyframes pulse-run {
+  from {
+    left: 0;
+  }
+  to {
+    left: calc(100% - 8px);
+  }
+}
+
+.how-note {
+  display: flex;
+  gap: 14px;
+  align-items: start;
+  margin: 16px 0 0;
+  padding: 20px 24px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--raised);
+}
+
+.how-note .icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+.how-note strong {
+  color: var(--ink);
+}
+
 /* Get it: the page changes ground, and each platform is a row. */
 .field {
   position: relative;
@@ -589,46 +1021,215 @@ pre {
   padding: 96px 0;
 }
 
-/* The ground changes across the whole width; the content keeps the page's frame. */
+/* The ground is a rounded panel. Narrower screens inset the content inside it;
+   wide ones (below) push the panel out instead, so the content keeps the
+   page's frame. */
 .field::before {
   content: '';
   position: absolute;
-  inset: 0 calc(50% - 50vw);
+  inset: 0;
   z-index: -1;
+  border-radius: 32px;
   background: var(--surface);
+}
+
+/* Wide screens have room beside the page, so the panel reaches 40px out; the
+   sideways clip moves from main to the body so its corners show. */
+@media (max-width: 1199px) {
+  .field {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .field {
+    padding-inline: 14px;
+  }
+  .field::before {
+    border-radius: 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  body {
+    overflow-x: clip;
+  }
+  main {
+    overflow-x: visible;
+  }
+  .field::before {
+    inset: 0 -40px;
+  }
 }
 
 .field .head {
   margin-bottom: 8px;
 }
 
-.rows {
+/* Get it: three cards, one per way in. Each has one action; the card for the
+   visitor's own device is lit. */
+.ways {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 40px;
 }
 
-.row {
+/* Each card spans six rows of the grid (icons, title, text, action, link,
+   foot), so the same row lines up across all three. */
+.way {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 12px 48px;
-  padding: 28px 0;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  justify-items: start;
   align-items: start;
+  min-width: 0;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--raised);
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
 }
 
-.row p,
-.row ul {
-  margin: 0;
+@media (hover: hover) and (pointer: fine) {
+  .way:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px #2a3a52;
+  }
 }
 
-.row .button {
-  margin-top: 14px;
+.way.yours {
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    0 0 0 4px rgb(57 255 136 / 0.08);
 }
 
-.row .plain {
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 6px;
+.way-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: stretch;
+  margin-bottom: 28px;
+}
+
+.way-icons {
+  display: flex;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.way-icons .brand {
+  width: 26px;
+  height: 26px;
+}
+
+.way-yours {
+  display: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(57 255 136 / 0.12);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.way.yours .way-yours {
+  display: inline-block;
+}
+
+.way h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.way > p {
+  margin: 0 0 24px;
+  color: var(--text);
+}
+
+.way > .button {
+  justify-self: stretch;
+  text-align: center;
+}
+
+/* A command you copy: the line in mono, cut with an ellipsis, Copy beside it. */
+.cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: stretch;
+  min-width: 0;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--raised);
+}
+
+.cmd code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono); /* taste-skill-ignore */
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.cmd code::before {
+  content: '$ ';
+  color: var(--accent);
+}
+
+.cmd-copy {
+  flex: none;
+  min-width: 84px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.cmd-copy:active {
+  transform: scale(0.96);
+}
+
+.cmd-copy.done {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.way-link {
+  margin-top: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.way-link:hover {
+  text-decoration: underline;
+}
+
+.way > .way-foot {
+  margin: 16px 0 0;
+  padding-top: 16px;
+  justify-self: stretch;
+  border-top: 1px solid var(--raised);
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .field .note {
@@ -895,7 +1496,6 @@ pre {
 /* Narrow screens */
 @media (max-width: 900px) {
   .hero-row,
-  .split,
   .head {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -903,13 +1503,21 @@ pre {
     align-items: start;
     gap: 16px;
   }
-  .roles,
   .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .row {
+  .how {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+  }
+  .guard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .slide {
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 32px;
+  }
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
   }
   .hero-shot {
     padding-left: 0;
@@ -943,20 +1551,21 @@ pre {
   }
   .platforms-line {
     display: block;
+    text-wrap: balance;
     margin: 24px 0 0;
     font-size: 14px;
     color: var(--muted);
   }
   /* Fewer points: the ones that carry the claim. */
-  .points li.more {
+  .points li.more,
+  .guard-item.more {
     display: none;
   }
-  /* Two clips you can read, not four thumbnails. */
-  .media figure:nth-child(n + 3) {
-    display: none;
+  .guard {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .dev .note {
-    margin-top: 24px;
+  .guard-item {
+    padding: 22px;
   }
   .footer .desk {
     display: none;
@@ -985,25 +1594,61 @@ pre {
   .js .sticky-get.show {
     transform: none;
   }
-  /* Agents: one clip on phones; the other two roles are words. */
-  .roles figure:nth-child(n + 2) img,
-  .roles figure:nth-child(n + 2) video {
+  /* Galleries: the words above, the phone below, cropped to its top. */
+  .gallery {
+    padding: 12px;
+  }
+  .gallery-arrows {
     display: none;
   }
-  .roles figure:first-child img,
-  .roles figure:first-child video {
-    max-height: 470px;
-    object-fit: cover;
-    object-position: top;
+  .gallery-tab {
+    padding: 8px 12px;
+    font-size: 14px;
   }
-  .roles figcaption {
-    padding-top: 12px;
+  .gallery-tab .bar {
+    left: 12px;
+    right: 12px;
   }
-  .roles figure:nth-child(n + 2) figcaption {
-    padding-top: 0;
+  .slide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 12px 8px 0;
+    align-items: start;
   }
-  .roles {
-    gap: 24px;
+  .slide-copy h3 {
+    font-size: 24px;
+  }
+  .slide-lead {
+    font-size: 17px;
+  }
+  .slide-points {
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  .slide .shot {
+    justify-self: center;
+    width: min(260px, 80%);
+    max-height: 360px;
+  }
+  /* One column: no rows to line up, so each card simply stacks. */
+  .way {
+    display: flex;
+    grid-row: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px;
+  }
+  .way-top,
+  .way > .button,
+  .cmd,
+  .way-foot {
+    align-self: stretch;
+  }
+  .ways {
+    margin-top: 28px;
+  }
+  .lang-opt {
+    padding: 4px 8px 4px 5px;
   }
   main {
     padding-bottom: 72px;
@@ -1029,18 +1674,33 @@ pre {
     display: none;
   }
   .lead {
-    font-size: 18px;
+    font-size: 19px;
+  }
+  .promises {
+    font-size: 16px;
+    margin-bottom: 28px;
+  }
+  /* Both actions on one row, equal width. */
+  .hero .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .hero .actions .button {
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    padding: 10px 14px;
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: center;
   }
   .points,
-  .roles,
   .steps {
     grid-template-columns: minmax(0, 1fr);
   }
   .points {
     gap: 22px;
-  }
-  .media {
-    gap: 12px;
   }
   .platforms {
     justify-content: space-between;
@@ -1109,13 +1769,21 @@ pre {
   .js .sticky-get {
     transition: none;
   }
+  .wire::after {
+    animation: none;
+    left: calc(50% - 4px);
+  }
   .live::before {
     animation: none;
     border-color: var(--accent);
   }
   .faq details::details-content,
   .button,
-  .lang {
+  .lang-opt,
+  .way,
+  .cmd-copy,
+  .gallery-tab,
+  .gallery-arrows button {
     transition-duration: 0ms;
   }
 }
