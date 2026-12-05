@@ -4,13 +4,13 @@
 //
 //   node apps/landing/build.mjs
 //
-// It also writes robots.txt, sitemap.xml and llms.txt. Pages and Open Graph tags need
+// It also writes the 404 pages, robots.txt, sitemap.xml and llms.txt. Pages and Open Graph tags need
 // absolute URLs: SITE is where the page is published.
 import fs from 'node:fs'
 import path from 'node:path'
 
 const here = import.meta.dirname
-const SITE = process.env.LANDING_URL || 'https://chmarusso.github.io/p2p-collab-board/'
+const SITE = process.env.LANDING_URL || 'https://opencollab.pages.dev/'
 const REPO = 'https://github.com/Chmarusso/p2p-collab-board'
 const DESKTOP_LINK = 'pear://nzi3suuxyzwj6oosortonj5pxd9s7ckgd8cr87szddaamxi77kny'
 const CLI_LINK = 'pear://q1huw5ozxk8j36pcb8sicfr4dtgf9154r5aj3yzqa14ngxxq1kmy'
@@ -42,6 +42,7 @@ const copy = {
     ctaAndroid: 'Get it for Android',
     heroAlt:
       'The Weekend reading board: a shared feed with a friend’s podcast link, a Sunday hike plan and the board chat',
+    heroTags: ['Decrypted on your phone', 'Priya · direct connection', 'Enricher added key points'],
     heroPhoneAlt:
       'A shared feed on a phone: a friend’s podcast link and a Sunday hike plan with a forest photo.',
     privacyH2: 'How your boards stay private',
@@ -288,12 +289,18 @@ const copy = {
         'Enter your 24 recovery words on a new device and you’re back as the same member. Without them nobody can restore your identity.'
       ],
       [
+        'Why is there no web version?',
+        'A browser can’t connect straight to other devices the way the apps do. A web version would need a server in the middle to pass your boards along, and another to deliver the page itself. Keeping servers out of the way is the whole point of OpenCollab, so it comes as an app for your phone, computer and terminal.'
+      ],
+      [
         'Is it really free?',
         'Yes. There’s no server for us to pay for, so there’s no subscription and no ads.'
       ]
     ],
     faqMore:
       'Technical questions, like how devices find each other? <a href="docs/">Read the docs</a>.',
+    footerCols: ['Project', 'Legal'],
+    footerFree: ['Free and open source under the', 'MIT licence'],
     footer: [
       'Design system',
       'Docs',
@@ -325,6 +332,11 @@ const copy = {
     ctaAndroid: 'Pobierz na Androida',
     heroAlt:
       'Tablica Do poczytania: wspólne aktualności z podcastem od znajomej, planem niedzielnej wycieczki i czatem tablicy',
+    heroTags: [
+      'Odszyfrowane na twoim telefonie',
+      'Zosia · połączenie bezpośrednie',
+      'Enricher dodał najważniejsze punkty'
+    ],
     heroPhoneAlt:
       'Wspólne aktualności na telefonie: podcast od znajomej i plan niedzielnej wycieczki ze zdjęciem lasu.',
     privacyH2: 'Jak chronimy twoje tablice',
@@ -569,12 +581,18 @@ const copy = {
         'Wpisz 24 słowa odzyskiwania na nowym urządzeniu i wracasz jako ten sam członek. Bez nich nikt nie odtworzy twojej tożsamości.'
       ],
       [
+        'Dlaczego nie ma wersji w przeglądarce?',
+        'Przeglądarka nie potrafi połączyć się bezpośrednio z innymi urządzeniami, tak jak robią to aplikacje. Wersja webowa potrzebowałaby serwera pośrodku, który przekazywałby tablice, i kolejnego, który dostarczałby samą stronę. Cały sens OpenCollab polega na tym, żeby serwerów po drodze nie było, dlatego jest aplikacją na telefon, komputer i terminal.'
+      ],
+      [
         'Czy to naprawdę darmowe?',
         'Tak. Nie mamy serwera, za który trzeba płacić, więc nie ma abonamentu ani reklam.'
       ]
     ],
     faqMore:
       'Pytania techniczne, na przykład jak urządzenia się znajdują? <a href="docs/">Przeczytaj dokumentację</a>.',
+    footerCols: ['Projekt', 'Zasady'],
+    footerFree: ['Darmowe i open source na', 'licencji MIT'],
     footer: [
       'System projektowy',
       'Dokumentacja',
@@ -661,15 +679,30 @@ function howVisual(i, t) {
             </div>`
 }
 
-// English and Polish as two flags; the current one is marked, the other links.
+// The hero board as everyone else sees it: ciphertext. Seeded, so builds are stable.
+const CIPHER = (() => {
+  let seed = 0x0c0ffee
+  const groups = []
+  for (let i = 0; i < 640; i++) {
+    seed = (seed * 1103515245 + 12345) >>> 0
+    groups.push((seed >>> 8).toString(16).padStart(6, '0').slice(0, 4))
+  }
+  return groups.join(' ')
+})()
+
+// English and Polish as two flags, no text; each flag is named for screen readers
+// and on hover, in its own language.
+const LANG_NAMES = { en: 'English', pl: 'Polski' }
+
 function langSwitch(lang, otherHref, t) {
   return `<div class="lang-switch" role="group" aria-label="${t.langLabel}">
           ${['en', 'pl']
             .map((code) => {
-              const inner = `${icon(`f-${code}`, 'flag')}<span>${code.toUpperCase()}</span>`
+              const name = LANG_NAMES[code]
+              const inner = icon(`f-${code}`, 'flag')
               return code === lang
-                ? `<span class="lang-opt" aria-current="true" lang="${code}">${inner}</span>`
-                : `<a class="lang lang-opt" href="${otherHref}" hreflang="${code}" lang="${code}" aria-label="${copy[code].switchLabel}">${inner}</a>`
+                ? `<span class="lang-opt" role="img" aria-current="true" lang="${code}" aria-label="${name}" title="${name}">${inner}</span>`
+                : `<a class="lang lang-opt" href="${otherHref}" hreflang="${code}" lang="${code}" aria-label="${name}" title="${name}">${inner}</a>`
             })
             .join('\n          ')}
         </div>`
@@ -786,6 +819,7 @@ function page(lang) {
           </div>
 
           <div class="hero-shot">
+            <div class="screen">
             <picture>
               <source
                 media="(max-width: 640px)"
@@ -805,6 +839,12 @@ function page(lang) {
                 alt="${t.heroAlt}"
               />
             </picture>
+            <div class="cipher" aria-hidden="true"><span>${CIPHER}</span></div>
+            <i class="scan" aria-hidden="true"></i>
+            </div>
+            <p class="tag tag-lock" aria-hidden="true">${icon('i-lock')}${t.heroTags[0]}</p>
+            <p class="tag tag-peer" aria-hidden="true"><i class="dot"></i>${t.heroTags[1]}</p>
+            <p class="tag tag-agent" aria-hidden="true">${icon('i-plug')}${t.heroTags[2]}</p>
             <div class="phone">${phone('feed', t.heroPhoneAlt, { root, lang, sizes: '(max-width: 900px) 30vw, 190px' })}</div>
           </div>
         </div>
@@ -948,19 +988,36 @@ function page(lang) {
     </main>
 
     <a class="sticky-get" href="#get" data-android="${REPO}/releases?q=android-v&amp;expanded=true" tabindex="-1" aria-hidden="true">${t.ctaGet}</a>
-    <footer class="footer">
-      <span class="logo"><span class="prompt">&gt;</span> opencollab</span>
-      <nav aria-label="Footer">
-        <a class="lang" href="${otherHref}" hreflang="${other}" lang="${other}">${t.switchLabel}</a>
-        <a class="desk" href="${root}design-system.html">${t.footer[0]}</a>
-        <a href="docs/">${t.footer[1]}</a>
-        <a href="${REPO}/blob/main/TERMS.md">${t.footer[4]}</a>
-        <a href="${REPO}/blob/main/PRIVACY.md">${t.footer[2]}</a>
-        <a href="${REPO}/blob/main/SECURITY.md">${t.footer[5]}</a>
-        <a href="${REPO}/blob/main/TERMS.md#reporting-abuse">${t.footer[6]}</a>
-        <a href="${REPO}/blob/main/LICENSE">${t.footer[7]}</a>
-        <a href="${REPO}">${t.footer[3]}</a>
-      </nav>
+    <footer class="footer footer-full">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="logo"><span class="prompt">&gt;</span> opencollab</span>
+          <p>${t.lead}</p>
+        </div>
+        <nav class="footer-cols" aria-label="Footer">
+          <div>
+            <p class="footer-h">${t.footerCols[0]}</p>
+            <ul>
+              <li><a href="docs/">${t.footer[1]}</a></li>
+              <li><a href="${REPO}">${t.footer[3]}</a></li>
+              <li class="desk"><a href="${root}design-system.html">${t.footer[0]}</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-h">${t.footerCols[1]}</p>
+            <ul>
+              <li><a href="${REPO}/blob/main/PRIVACY.md">${t.footer[2]}</a></li>
+              <li><a href="${REPO}/blob/main/TERMS.md">${t.footer[4]}</a></li>
+              <li><a href="${REPO}/blob/main/SECURITY.md">${t.footer[5]}</a></li>
+              <li><a href="${REPO}/blob/main/TERMS.md#reporting-abuse">${t.footer[6]}</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="footer-base">
+        <p>${t.footerFree[0]} <a href="${REPO}/blob/main/LICENSE">${t.footerFree[1]}</a>.</p>
+        ${langSwitch(lang, otherHref, t)}
+      </div>
     </footer>
     <script>
       // Clips load and play only while on screen; with reduced motion they stay still.
@@ -1624,6 +1681,55 @@ ${['', 'docs/', 'beta/']
 </urlset>
 `
 )
+// 404 pages. A host serves them at any depth (/pl/docs/typo), so every link
+// starts at the site root. Cloudflare Pages picks the nearest 404.html, so
+// /pl/ gets its own; without one it would serve the home page instead.
+function notFoundPage(lang) {
+  const t = {
+    en: [
+      'Page not found',
+      'This page isn’t here.',
+      'The link may be old or mistyped.',
+      'Go to the home page',
+      '/'
+    ],
+    pl: [
+      'Nie znaleziono strony',
+      'Tej strony tu nie ma.',
+      'Link może być stary albo z literówką.',
+      'Przejdź na stronę główną',
+      '/pl/'
+    ]
+  }[lang]
+  return `<!doctype html>
+<html lang="${lang}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${t[0]} · OpenCollab</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0a0e14" />
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="docs">
+    <header class="nav">
+      <a class="logo" href="${t[4]}" aria-label="OpenCollab"><span class="prompt">&gt;</span> opencollab</a>
+    </header>
+    <main id="top">
+      <section class="doc-intro">
+        <h1>${t[1]}</h1>
+        <p class="lead">${t[2]}</p>
+        <div class="actions"><a class="button primary" href="${t[4]}">${t[3]}</a></div>
+      </section>
+    </main>
+  </body>
+</html>
+`
+}
+fs.writeFileSync(path.join(here, '404.html'), notFoundPage('en'))
+fs.writeFileSync(path.join(here, 'pl/404.html'), notFoundPage('pl'))
+
 // llms.txt (llmstxt.org): what an AI agent needs to connect to a board, get the code
 // and run the apps from source. Every command here is in the repo's READMEs.
 fs.writeFileSync(
@@ -1722,4 +1828,4 @@ npm run test:kanban          # board tests
 - [Privacy policy](${REPO}/blob/main/PRIVACY.md), [Terms](${REPO}/blob/main/TERMS.md), [Security](${REPO}/blob/main/SECURITY.md)
 `
 )
-console.log('wrote the home, docs and beta pages (en, pl), robots.txt, sitemap.xml, llms.txt')
+console.log('wrote the home, docs, beta and 404 pages (en, pl), robots.txt, sitemap.xml, llms.txt')

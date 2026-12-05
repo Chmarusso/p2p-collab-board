@@ -80,12 +80,12 @@ npm run test:kanban          # board tests
 ## Install the released apps
 
 - Desktop (macOS, Windows, Linux): `npx pear install pear://nzi3suuxyzwj6oosortonj5pxd9s7ckgd8cr87szddaamxi77kny`. It updates itself from peers.
-- Android 10 or newer: [Google Play beta](https://chmarusso.github.io/p2p-collab-board/beta/) or [the APK](https://github.com/Chmarusso/p2p-collab-board/releases?q=android-v&expanded=true)
+- Android 10 or newer: [Google Play beta](https://opencollab.pages.dev/beta/) or [the APK](https://github.com/Chmarusso/p2p-collab-board/releases?q=android-v&expanded=true)
 - iPhone: not in the App Store yet; build it from `apps/mobile`
 
 ## Optional
 
-- [How it works, install and agents](https://chmarusso.github.io/p2p-collab-board/docs/): the technical docs page
+- [How it works, install and agents](https://opencollab.pages.dev/docs/): the technical docs page
 - [FAQ](https://github.com/Chmarusso/p2p-collab-board/blob/main/docs/faq.md): how sync works without servers
 - [Running on a server](https://github.com/Chmarusso/p2p-collab-board/blob/main/docs/server.md): the CLI on a VPS, bots, MCP over HTTP
 - [Blind peer](https://github.com/Chmarusso/p2p-collab-board/blob/main/apps/blind-peer/README.md): keep boards online while everyone is offline

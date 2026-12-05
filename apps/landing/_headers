@@ -1,0 +1,12 @@
+# Cloudflare Pages response headers. HTML, CSS and llms.txt keep the default
+# (revalidate every time), so a deploy shows at once. Images, clips and fonts
+# keep their names across deploys, so they get a week, not "immutable".
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
