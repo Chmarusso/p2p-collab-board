@@ -24,7 +24,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
-const SITE = process.env.LANDING_URL || 'https://chmarusso.github.io/p2p-collab-board/'
+const SITE = process.env.LANDING_URL || 'https://opencollab.pages.dev/'
 const LOG = process.env.OPENCOLLAB_TESTERS || path.join(os.homedir(), '.opencollab-testers.json')
 const NEEDED = 12
 

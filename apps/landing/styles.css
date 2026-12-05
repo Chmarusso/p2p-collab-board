@@ -109,7 +109,7 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(42px, 6.4vw, 88px);
+  font-size: clamp(42px, 6.4vw, 80px);
   line-height: 1.04;
   letter-spacing: -0.025em;
   font-weight: 700;
@@ -211,8 +211,7 @@ h3 {
 .lang-opt {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 6px;
+  padding: 6px 8px;
   border-radius: 999px;
   color: var(--muted);
   font-size: 13px;
@@ -235,8 +234,13 @@ h3 {
   flex: none;
 }
 
-a.lang-opt:hover {
-  color: var(--ink);
+a.lang-opt .flag {
+  opacity: 0.55;
+  transition: opacity 160ms var(--ease-out);
+}
+
+a.lang-opt:hover .flag {
+  opacity: 1;
 }
 
 .button:active,
@@ -400,6 +404,141 @@ main {
   bottom: 0;
   width: 30%;
   animation: phone-in 700ms var(--ease-out) 200ms both;
+}
+
+/* Everyone else sees ciphertext; a scan decrypts the board once, on your
+   phone's say-so, then three tags name what makes it different. */
+.hero-shot .screen {
+  position: relative;
+}
+
+.cipher {
+  display: none;
+}
+
+.js .cipher {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: decrypt 1500ms cubic-bezier(0.65, 0, 0.35, 1) 600ms both;
+}
+
+.cipher span {
+  display: block;
+  padding: 14px 16px;
+  font: 13px/1.7 var(--mono);
+  letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--accent) 55%, var(--muted));
+  word-spacing: 0.3em;
+  opacity: 0.75;
+}
+
+.scan {
+  display: none;
+}
+
+.js .scan {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow:
+    0 0 12px 2px var(--accent),
+    0 0 48px 8px color-mix(in oklab, var(--accent) 40%, transparent);
+  opacity: 0;
+  animation: scan 1500ms cubic-bezier(0.65, 0, 0.35, 1) 600ms both;
+}
+
+@keyframes scan {
+  0% {
+    left: 0;
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 2px);
+    opacity: 0;
+  }
+}
+
+/* The overlay is cut away from the left as the scan line passes. */
+@keyframes decrypt {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+.tag {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px 8px 12px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--raised) 88%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--ink) 10%, transparent),
+    0 12px 32px -8px rgb(0 0 0 / 0.6);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: tag-in 500ms var(--ease-out) both;
+}
+
+.tag .icon {
+  color: var(--accent);
+}
+
+.tag .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.tag-lock {
+  top: -18px;
+  left: 64px;
+  animation-delay: 2000ms;
+}
+
+.tag-peer {
+  top: 22%;
+  right: -16px;
+  animation-delay: 2350ms;
+}
+
+.tag-agent {
+  bottom: 28%;
+  left: 27%;
+  animation-delay: 2700ms;
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
 }
 
 @keyframes phone-in {
@@ -1428,6 +1567,85 @@ pre {
   gap: 8px 20px;
 }
 
+/* The home footer: the name and one line on the left, two short labelled
+   columns on the right, the licence and language on a hairline below. */
+.footer-full {
+  display: block;
+  padding: 0 0 40px;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 48px;
+  padding-bottom: 48px;
+}
+
+.footer-brand p {
+  margin: 16px 0 0;
+  max-width: 22em;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.footer-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.footer-h {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footer-cols ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.footer-full .footer-cols a {
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    color 160ms var(--ease-out),
+    background-size 220ms var(--ease-out);
+}
+
+.footer-full .footer-cols a:hover {
+  color: var(--ink);
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+.footer-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent);
+}
+
+.footer-base p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.footer-base p a {
+  color: var(--text);
+}
+
 /* Phone-only furniture, hidden elsewhere. */
 .platforms-line,
 .sticky-get {
@@ -1570,6 +1788,10 @@ pre {
   .footer .desk {
     display: none;
   }
+  .footer-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
   .footer nav {
     justify-content: flex-start;
   }
@@ -1647,9 +1869,6 @@ pre {
   .ways {
     margin-top: 28px;
   }
-  .lang-opt {
-    padding: 4px 8px 4px 5px;
-  }
   main {
     padding-bottom: 72px;
   }
@@ -1670,8 +1889,15 @@ pre {
   .hero-shot {
     padding-bottom: 0;
   }
-  .hero-shot .phone {
+  .hero-shot .phone,
+  .tag-peer,
+  .tag-agent {
     display: none;
+  }
+  .tag-lock {
+    top: auto;
+    bottom: 16px;
+    left: 16px;
   }
   .lead {
     font-size: 19px;
@@ -1756,6 +1982,13 @@ pre {
   }
   .hero-shot .phone {
     animation-name: fade-in;
+  }
+  .js .cipher,
+  .js .scan {
+    display: none;
+  }
+  .tag {
+    animation: none;
   }
   .js .hero h1,
   .js .hero-copy {
